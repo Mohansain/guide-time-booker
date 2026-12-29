@@ -67,7 +67,6 @@ function FindMentors() {
         if (!term) return true;
         const haystack = [
           mentor.profile?.name,
-          mentor.profile?.email,
           mentor.specialization,
           mentor.bio,
         ]

@@ -13,7 +13,7 @@ export default defineTool({
     const { data, error } = await supabase
       .from("bookings")
       .select(
-        "id, status, booked_at, meeting_id, slot:slots(date, start_time, end_time), student:profiles!bookings_student_id_fkey(name, email), mentor:mentors(specialization, profile:profiles(name))",
+        "id, status, booked_at, meeting_id, slot:slots(date, start_time, end_time), student:profiles!bookings_student_id_fkey(name), mentor:mentors(specialization, profile:profiles(name))",
       )
       .order("booked_at", { ascending: false })
       .limit(50);

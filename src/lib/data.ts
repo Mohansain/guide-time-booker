@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
-export type Profile = Tables<"profiles">;
+export type Profile = Pick<Tables<"profiles">, "id" | "name" | "avatar" | "created_at">;
 export type Mentor = Tables<"mentors">;
 export type Slot = Tables<"slots">;
 export type Booking = Tables<"bookings">;
@@ -73,7 +73,7 @@ export const mentorBookingsQuery = (mentorId: string | undefined) =>
       unwrap<MentorBooking[]>(
         await supabase
           .from("bookings")
-          .select("*, slot:slots(*), student:profiles!bookings_student_id_fkey(*)")
+          .select("*, slot:slots(*), student:profiles!bookings_student_id_fkey(id, name, avatar, created_at)")
           .eq("mentor_id", mentorId!)
           .order("booked_at", { ascending: false }),
       ),
@@ -87,7 +87,7 @@ export const mentorReviewsQuery = (mentorId: string | undefined) =>
       unwrap<ReviewWithStudent[]>(
         await supabase
           .from("reviews")
-          .select("*, student:profiles!reviews_student_id_fkey(*)")
+          .select("*, student:profiles!reviews_student_id_fkey(id, name, avatar, created_at)")
           .eq("mentor_id", mentorId!)
           .order("created_at", { ascending: false }),
       ),
@@ -103,7 +103,7 @@ export const availableSlotsQuery = () =>
       return unwrap<SlotWithMentor[]>(
         await supabase
           .from("slots")
-          .select("*, mentor:mentors(*, profile:profiles(*))")
+          .select("*, mentor:mentors(*, profile:profiles(id, name, avatar, created_at))")
           .eq("status", "AVAILABLE")
           .gte("date", today)
           .order("date", { ascending: true })
@@ -119,7 +119,7 @@ export const mentorDirectoryQuery = () =>
       unwrap<MentorWithProfile[]>(
         await supabase
           .from("mentors")
-          .select("*, profile:profiles(*)")
+          .select("*, profile:profiles(id, name, avatar, created_at)")
           .order("rating", { ascending: false }),
       ),
   });
@@ -138,7 +138,7 @@ export const mentorsWithSlotsQuery = () =>
       const mentors = unwrap<MentorWithSlots[]>(
         await supabase
           .from("mentors")
-          .select("*, profile:profiles(*), slots(*)")
+          .select("*, profile:profiles(id, name, avatar, created_at), slots(*)")
           .order("rating", { ascending: false }),
       );
       return mentors.map((mentor) => ({
@@ -160,7 +160,7 @@ export const studentBookingsQuery = (studentId: string | undefined) =>
         await supabase
           .from("bookings")
           .select(
-            "*, slot:slots(*), mentor:mentors(*, profile:profiles(*)), reviews(id, rating, review)",
+            "*, slot:slots(*), mentor:mentors(*, profile:profiles(id, name, avatar, created_at)), reviews(id, rating, review)",
           )
           .eq("student_id", studentId!)
           .order("booked_at", { ascending: false }),
@@ -175,7 +175,7 @@ export const studentReviewsQuery = (studentId: string | undefined) =>
       unwrap<(Review & { mentor: MentorWithProfile })[]>(
         await supabase
           .from("reviews")
-          .select("*, mentor:mentors(*, profile:profiles(*))")
+          .select("*, mentor:mentors(*, profile:profiles(id, name, avatar, created_at))")
           .eq("student_id", studentId!)
           .order("created_at", { ascending: false }),
       ),

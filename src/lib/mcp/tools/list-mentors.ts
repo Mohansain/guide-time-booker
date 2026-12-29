@@ -17,7 +17,7 @@ export default defineTool({
     const supabase = supabaseForUser(ctx);
     const { data, error } = await supabase
       .from("mentors")
-      .select("id, specialization, experience, bio, rating, total_reviews, profile:profiles(name, email)")
+      .select("id, specialization, experience, bio, rating, total_reviews, profile:profiles(name)")
       .order("rating", { ascending: false })
       .limit(limit ?? 20);
     if (error) return errorResult(error.message);
@@ -26,7 +26,7 @@ export default defineTool({
     const rows = (data ?? []).filter((m) =>
       !term
         ? true
-        : [m.specialization, m.bio, m.profile?.name, m.profile?.email]
+        : [m.specialization, m.bio, m.profile?.name]
             .filter(Boolean)
             .some((v) => String(v).toLowerCase().includes(term)),
     );

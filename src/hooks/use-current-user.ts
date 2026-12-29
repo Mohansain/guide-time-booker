@@ -22,7 +22,7 @@ export const currentUserQuery = () =>
       if (!user) return null;
 
       const [profileRes, rolesRes, mentorRes] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("profiles").select("id, name, avatar, created_at").eq("id", user.id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", user.id),
         supabase.from("mentors").select("*").eq("profile_id", user.id).maybeSingle(),
       ]);
